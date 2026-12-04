@@ -19,8 +19,9 @@ class ListingResourceTest {
                 .when().get("/api/listings")
                 .then()
                 .statusCode(200)
-                // the demo data contains 3 active listings out of 5
-                .body("size()", is(3))
+                // no exact count: other tests may approve new listings
+                .body("title", hasItems("Aide pour un déménagement", "Conversation en espagnol"))
+                .body("title", not(hasItem("Réparation de vélo")))
                 .body("status", everyItem(is("ACTIVE")))
                 .body("title", hasItem("Cours de menuiserie"));
     }

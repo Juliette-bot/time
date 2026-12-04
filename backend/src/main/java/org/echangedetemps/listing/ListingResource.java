@@ -41,7 +41,15 @@ public class ListingResource {
         return listingService.listActive();
     }
 
-    /** GET /api/listings/42 : one listing, or 404 */
+    /** GET /api/listings/mine : my listings, whatever their status (pending, rejected...) */
+    @GET
+    @Path("/mine")
+    @Authenticated
+    public List<ListingResponse> mine() {
+        return listingService.listMine();
+    }
+
+    /** GET /api/listings/42 : one listing, or 404 (also if not published and not mine) */
     @GET
     @Path("/{id}")
     public ListingResponse get(@PathParam("id") Long id) {
@@ -62,10 +70,10 @@ public class ListingResource {
                 .build();
     }
 
-    /** PUT /api/listings/42 : 200 + the modified listing, or 400 / 403 / 404 / 409 */
+    /** PUT /api/listings/42 : 200 + the modified listing (back to PENDING), or 400 / 403 / 404 / 409 */
     @PUT
-    @Authenticated
     @Path("/{id}")
+    @Authenticated
     public ListingResponse update(@PathParam("id") Long id,
                                   @Valid @NotNull UpdateListingRequest request) {
         return listingService.update(id, request);
@@ -73,8 +81,8 @@ public class ListingResource {
 
     /** DELETE /api/listings/42 : 204 No Content (void), or 403 / 404 / 409 */
     @DELETE
-    @Authenticated
     @Path("/{id}")
+    @Authenticated
     public void delete(@PathParam("id") Long id) {
         listingService.delete(id);
     }

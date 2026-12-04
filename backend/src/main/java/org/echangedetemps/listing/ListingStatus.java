@@ -6,6 +6,7 @@ import org.echangedetemps.common.LowercaseEnumConverter;
 public enum ListingStatus {
     PENDING,
     ACTIVE,
+    REJECTED,
     CLOSED;
 
     @Converter(autoApply = true)
