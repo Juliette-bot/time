@@ -1,6 +1,7 @@
 package org.echangedetemps.listing;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +10,7 @@ import static org.hamcrest.Matchers.*;
 
 /** Tests for POST /api/listings */
 @QuarkusTest
+@TestSecurity(user = "karima@echange-temps.test", roles = "user")
 class CreateListingTest {
 
     @Test
@@ -31,7 +33,7 @@ class CreateListingTest {
                 .body("title", is("Aide pour monter une étagère"))
                 .body("type", is("REQUEST"))
                 .body("status", is("PENDING"))
-                // temporary author, see CurrentUser
+                // logged-in user, see @TestSecurity
                 .body("author.firstName", is("Karima"))
                 .body("createdAt", notNullValue());
     }

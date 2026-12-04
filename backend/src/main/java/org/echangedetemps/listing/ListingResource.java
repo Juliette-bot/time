@@ -1,5 +1,6 @@
 package org.echangedetemps.listing;
 
+import io.quarkus.security.Authenticated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
@@ -19,7 +20,10 @@ import org.echangedetemps.listing.dto.UpdateListingRequest;
 import java.net.URI;
 import java.util.List;
 
-/** REST API for listings (the "controller" layer). */
+/**
+ * REST API for listings (the "controller" layer).
+ * Reading is public; creating, editing and deleting need a logged-in user.
+ */
 @Path("/api/listings")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -50,6 +54,7 @@ public class ListingResource {
      * or 400 Bad Request if the data is invalid (@Valid).
      */
     @POST
+    @Authenticated
     public Response create(@Valid @NotNull CreateListingRequest request) {
         ListingResponse created = listingService.create(request);
         return Response.created(URI.create("/api/listings/" + created.id()))
@@ -59,6 +64,7 @@ public class ListingResource {
 
     /** PUT /api/listings/42 : 200 + the modified listing, or 400 / 403 / 404 / 409 */
     @PUT
+    @Authenticated
     @Path("/{id}")
     public ListingResponse update(@PathParam("id") Long id,
                                   @Valid @NotNull UpdateListingRequest request) {
@@ -67,6 +73,7 @@ public class ListingResource {
 
     /** DELETE /api/listings/42 : 204 No Content (void), or 403 / 404 / 409 */
     @DELETE
+    @Authenticated
     @Path("/{id}")
     public void delete(@PathParam("id") Long id) {
         listingService.delete(id);

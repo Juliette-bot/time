@@ -2,6 +2,7 @@ package org.echangedetemps.listing;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -11,9 +12,10 @@ import static org.hamcrest.Matchers.*;
 
 /**
  * Tests for PUT and DELETE /api/listings/{id}.
- * The current user is always Karima (temporary author, see CurrentUser).
+ * The logged-in user is Karima (see @TestSecurity).
  */
 @QuarkusTest
+@TestSecurity(user = "karima@echange-temps.test", roles = "user")
 class UpdateDeleteListingTest {
 
     @Inject
