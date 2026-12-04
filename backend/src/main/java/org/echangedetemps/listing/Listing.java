@@ -48,6 +48,20 @@ public class Listing {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    // ----- Moderation (last decision of an admin) -----
+
+    /** Why the listing was rejected (null otherwise) */
+    @Column(name = "moderation_reason")
+    private String moderationReason;
+
+    /** The admin who approved or rejected it */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "moderated_by")
+    private User moderatedBy;
+
+    @Column(name = "moderated_at")
+    private Instant moderatedAt;
+
     // ----- Getters / setters -----
 
     public Long getId() {
@@ -116,5 +130,29 @@ public class Listing {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public String getModerationReason() {
+        return moderationReason;
+    }
+
+    public void setModerationReason(String moderationReason) {
+        this.moderationReason = moderationReason;
+    }
+
+    public User getModeratedBy() {
+        return moderatedBy;
+    }
+
+    public void setModeratedBy(User moderatedBy) {
+        this.moderatedBy = moderatedBy;
+    }
+
+    public Instant getModeratedAt() {
+        return moderatedAt;
+    }
+
+    public void setModeratedAt(Instant moderatedAt) {
+        this.moderatedAt = moderatedAt;
     }
 }

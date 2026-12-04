@@ -10,6 +10,7 @@ import java.time.Instant;
 /**
  * What the front-end receives for a listing.
  * Only public information: no email, no password hash, no postal code of the author.
+ * moderationReason: why an admin rejected it (null otherwise), shown to its author.
  */
 public record ListingResponse(
         Long id,
@@ -19,7 +20,8 @@ public record ListingResponse(
         ListingStatus status,
         Integer durationMinutes,
         AuthorSummary author,
-        Instant createdAt
+        Instant createdAt,
+        String moderationReason
 ) {
 
     public record AuthorSummary(Long id, String firstName) {
@@ -38,7 +40,8 @@ public record ListingResponse(
                 listing.getStatus(),
                 listing.getDurationMinutes(),
                 AuthorSummary.from(listing.getAuthor()),
-                listing.getCreatedAt()
+                listing.getCreatedAt(),
+                listing.getModerationReason()
         );
     }
 }

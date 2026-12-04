@@ -32,8 +32,24 @@ public class ListingService {
                 .toList();
     }
 
+    /** The listings of the logged-in user, whatever their status, to follow their moderation. */
+    public List<ListingResponse> listMine() {
+        return listingRepository.findByAuthor(currentUser.get()).stream()
+                .map(ListingResponse::from)
+                .toList();
+    }
+
+    /**
+     * One listing. Active and closed listings are public.
+     * Pending and rejected ones are only visible to their author and to admins.
+     * For anyone else they do not exist: 404 (not 403), so nothing is revealed.
+     */
     public ListingResponse getById(Long id) {
-        return ListingResponse.from(findOrThrow(id));
+        Listing listing = findOrThrow(id);
+        if (!isPublic(listing) && !canSeeUnpublished(listing)) {
+            throw new NotFoundException("Annonce introuvable");
+        }
+        return ListingResponse.from(listing);
     }
 
     /**
@@ -59,6 +75,8 @@ public class ListingService {
     /**
      * Modifies a listing.
      * Rules: only its author can do it (403), and not once it is CLOSED (409).
+     * An ACTIVE or REJECTED listing goes back to PENDING: every change is moderated
+     * again, otherwise an approved listing could be edited into anything.
      * No persist() needed: the entity is "managed", Hibernate saves
      * the changes automatically at the end of the transaction.
      */
@@ -79,6 +97,11 @@ public class ListingService {
         listing.setDescription(request.description().strip());
         listing.setType(request.type());
         listing.setDurationMinutes(request.durationMinutes());
+
+        if (listing.getStatus() == ListingStatus.ACTIVE || listing.getStatus() == ListingStatus.REJECTED) {
+            listing.setStatus(ListingStatus.PENDING);
+            listing.setModerationReason(null);
+        }
         return ListingResponse.from(listing);
     }
 
@@ -114,5 +137,15 @@ public class ListingService {
 
     private static boolean isAuthor(Listing listing, User user) {
         return listing.getAuthor().getId().equals(user.getId());
+    }
+
+    private static boolean isPublic(Listing listing) {
+        return listing.getStatus() == ListingStatus.ACTIVE || listing.getStatus() == ListingStatus.CLOSED;
+    }
+
+    private boolean canSeeUnpublished(Listing listing) {
+        return currentUser.find()
+                .map(user -> isAuthor(listing, user) || user.getRole() == Role.ADMIN)
+                .orElse(false);
     }
 }
