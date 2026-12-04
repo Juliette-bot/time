@@ -2,7 +2,9 @@ package org.echangedetemps.listing;
 
 import io.quarkus.security.Authenticated;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -11,6 +13,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.echangedetemps.listing.dto.CreateListingRequest;
@@ -39,6 +42,20 @@ public class ListingResource {
     @GET
     public List<ListingResponse> list() {
         return listingService.listActive();
+    }
+
+    /**
+     * GET /api/listings/search?q=cour de guitard : active listings, best match first.
+     * Tolerates typos and missing accents. 400 if q is missing or too short.
+     */
+    @GET
+    @Path("/search")
+    public List<ListingResponse> search(
+            @QueryParam("q")
+            @NotBlank(message = "Le texte à rechercher est obligatoire")
+            @Size(min = 2, max = 100, message = "La recherche doit contenir entre 2 et 100 caractères")
+            String q) {
+        return listingService.search(q);
     }
 
     /** GET /api/listings/mine : my listings, whatever their status (pending, rejected...) */
