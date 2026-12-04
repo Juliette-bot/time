@@ -47,15 +47,10 @@ SET requester_id = (SELECT id FROM users WHERE email = 'lucas@echange-temps.test
 WHERE title = 'Cours de menuiserie';
 
 -- A full exchange: discussion -> messages -> proposal -> transaction
-INSERT INTO discussion (listing_id)
-VALUES ((SELECT id FROM listing WHERE title = 'Cours de menuiserie'));
-
-INSERT INTO discussion_participant (user_id, discussion_id)
-SELECT u.id, d.id
-FROM users u, discussion d
-JOIN listing l ON l.id = d.listing_id
-WHERE l.title = 'Cours de menuiserie'
-  AND u.email IN ('karima@echange-temps.test', 'lucas@echange-temps.test');
+-- Lucas contacts Karima about her listing
+INSERT INTO discussion (listing_id, requester_id)
+VALUES ((SELECT id FROM listing WHERE title = 'Cours de menuiserie'),
+        (SELECT id FROM users WHERE email = 'lucas@echange-temps.test'));
 
 INSERT INTO message (discussion_id, author_id, content, sent_at)
 SELECT d.id, u.id, m.content, now() - m.ago
