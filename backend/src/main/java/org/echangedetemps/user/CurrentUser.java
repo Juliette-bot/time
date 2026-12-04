@@ -1,32 +1,31 @@
 package org.echangedetemps.user;
 
+import io.quarkus.security.UnauthorizedException;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * Gives the user who is making the request.
- *
- * TEMPORARY: there is no authentication yet, so it always returns the
- * demo user set in application.properties (app.temporary-author-email).
- * When login (JWT) is added, only this class will change:
- * services that call currentUser.get() will not need to be touched.
+ * Gives the user who is making the request, read from the session cookie
+ * (see auth/SessionIdentityProvider).
+ * Services call currentUser.get() and never deal with cookies themselves.
  */
 @ApplicationScoped
 public class CurrentUser {
 
     private final UserRepository userRepository;
-    private final String temporaryAuthorEmail;
+    private final SecurityIdentity identity;
 
-    public CurrentUser(UserRepository userRepository,
-                       @ConfigProperty(name = "app.temporary-author-email") String temporaryAuthorEmail) {
+    public CurrentUser(UserRepository userRepository, SecurityIdentity identity) {
         this.userRepository = userRepository;
-        this.temporaryAuthorEmail = temporaryAuthorEmail;
+        this.identity = identity;
     }
 
+    /** The logged-in user, or 401 if nobody is logged in. */
     public User get() {
-        return userRepository.findByEmail(temporaryAuthorEmail)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Temporary author not found: " + temporaryAuthorEmail
-                                + " (are the demo data loaded?)"));
+        if (identity.isAnonymous()) {
+            throw new UnauthorizedException();
+        }
+        return userRepository.findByEmail(identity.getPrincipal().getName())
+                .orElseThrow(UnauthorizedException::new);
     }
 }

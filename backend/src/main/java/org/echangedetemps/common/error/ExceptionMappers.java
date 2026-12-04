@@ -1,6 +1,8 @@
 package org.echangedetemps.common.error;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import io.quarkus.security.AuthenticationFailedException;
+import io.quarkus.security.UnauthorizedException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
@@ -35,6 +37,24 @@ public class ExceptionMappers {
     public Response mapWebApplication(WebApplicationException exception) {
         int status = exception.getResponse().getStatus();
         return json(ApiError.of(status, frenchMessage(status, exception.getMessage())));
+    }
+
+    /** 401: not logged in (@Authenticated, CurrentUser) */
+    @ServerExceptionMapper
+    public Response mapUnauthorized(UnauthorizedException exception) {
+        return json(ApiError.of(401, "Authentification requise"));
+    }
+
+    /** 401: session no longer valid (account banned or deleted) */
+    @ServerExceptionMapper
+    public Response mapAuthenticationFailed(AuthenticationFailedException exception) {
+        return json(ApiError.of(401, "Authentification requise"));
+    }
+
+    /** 403: logged in, but without the required role (@RolesAllowed("admin")) */
+    @ServerExceptionMapper
+    public Response mapSecurityForbidden(io.quarkus.security.ForbiddenException exception) {
+        return json(ApiError.of(403, "Accès refusé"));
     }
 
     /** 400: malformed JSON, or a wrong value such as "type": "PLOP" */
