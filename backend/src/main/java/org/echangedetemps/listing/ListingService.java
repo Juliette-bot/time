@@ -128,6 +128,13 @@ public class ListingService {
         listingRepository.delete(listing);
     }
 
+    /** Typo- and accent-tolerant search among active listings, best match first. */
+    public List<ListingResponse> search(String query) {
+        return listingRepository.search(query.strip()).stream()
+                .map(ListingResponse::from)
+                .toList();
+    }
+
     // ----- Helpers -----
 
     private Listing findOrThrow(Long id) {
