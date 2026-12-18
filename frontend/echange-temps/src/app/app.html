@@ -1,3 +1,19 @@
-<main class="min-h-dvh bg-stone-50 text-stone-900">
+<header class="border-b-4 border-ink">
+  <nav class="mx-auto flex max-w-4xl items-baseline justify-between px-4 py-3">
+    <a routerLink="/" class="text-xl font-bold tracking-tight uppercase no-underline"
+      >échange de temps</a
+    >
+    <span class="text-sm">
+      @if (auth.isLoggedIn()) {
+        {{ auth.user()?.firstName }} /
+        <a href="" (click)="$event.preventDefault(); logout()">déconnexion</a>
+      } @else {
+        <a routerLink="/connexion">connexion</a> / <a routerLink="/inscription">inscription</a>
+      }
+    </span>
+  </nav>
+</header>
+
+<main class="mx-auto max-w-4xl px-4 py-6">
   <router-outlet />
 </main>

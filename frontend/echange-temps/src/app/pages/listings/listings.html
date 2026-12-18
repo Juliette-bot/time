@@ -1,0 +1,60 @@
+<form (ngSubmit)="submit()" role="search" class="mb-4 flex gap-2">
+  <label for="q" class="sr-only">Rechercher une annonce</label>
+  <input
+    id="q"
+    name="q"
+    type="search"
+    [(ngModel)]="query"
+    placeholder="cours de guitare, bricolage…"
+    class="input"
+  />
+  <button type="submit" class="btn-primary">chercher</button>
+</form>
+
+<nav aria-label="Filtrer par type" class="mb-4 flex gap-4 text-sm">
+  @for (
+    f of [
+      { value: 'ALL', label: 'tout' },
+      { value: 'OFFER', label: 'offres' },
+      { value: 'REQUEST', label: 'demandes' },
+    ];
+    track f.value
+  ) {
+    @if (typeFilter() === f.value) {
+      <strong class="bg-ink px-1 text-white">{{ f.label }}</strong>
+    } @else {
+      <a href="" (click)="$event.preventDefault(); typeFilter.set($any(f.value))">{{ f.label }}</a>
+    }
+  }
+</nav>
+
+<h1 class="mb-2 border-b-4 border-ink pb-1">
+  @if (q()) {
+    résultats pour « {{ q() }} »
+  } @else {
+    annonces
+  }
+</h1>
+
+@if (error()) {
+  <p class="alert-error" role="alert">{{ error() }}</p>
+} @else if (loading()) {
+  <p class="meta">chargement…</p>
+} @else {
+  <ul class="divide-y divide-ink/20">
+    @for (listing of visible(); track listing.id) {
+      <li class="flex flex-wrap items-baseline gap-x-3 py-1.5">
+        <span class="meta w-16 shrink-0">{{ listing.createdAt | date: 'd MMM' }}</span>
+        <span class="text-xs font-bold" [class.text-red]="listing.type === 'REQUEST'">
+          {{ listing.type === 'OFFER' ? '[offre]' : '[demande]' }}
+        </span>
+        <a [routerLink]="['/annonces', listing.id]">{{ listing.title }}</a>
+        <span class="meta">
+          {{ listing.durationMinutes | duration }} · {{ listing.author.firstName }}
+        </span>
+      </li>
+    } @empty {
+      <li class="py-4">aucune annonce.</li>
+    }
+  </ul>
+}

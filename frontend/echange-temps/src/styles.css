@@ -1,3 +1,69 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@fontsource/roboto-mono/400.css';
+@import '@fontsource/roboto-mono/700.css';
+
+/* ----- Palette : noir + rouge, rien d'autre ----- */
+@theme {
+  --color-ink: #000;
+  --color-red: #d00000;
+  --color-red-dark: #8a0000;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
+}
+
+/* ----- Base ----- */
+@layer base {
+  html {
+    accent-color: var(--color-red);
+  }
+  body {
+    @apply bg-white font-mono text-[14px] leading-relaxed text-ink;
+  }
+  ::selection {
+    @apply bg-red text-white;
+  }
+  a {
+    @apply font-bold text-red underline decoration-2 underline-offset-2;
+  }
+  a:visited {
+    @apply text-red-dark;
+  }
+  a:hover {
+    @apply bg-ink text-white no-underline;
+  }
+  h1 {
+    @apply text-2xl font-bold tracking-tight uppercase;
+  }
+  ::placeholder {
+    @apply text-ink opacity-50;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-red;
+  }
+}
+
+/* ----- Composants ----- */
+@layer components {
+  .card {
+    @apply mx-auto mt-8 max-w-md;
+  }
+  .label {
+    @apply mb-1 block text-xs font-bold tracking-widest uppercase;
+  }
+  .input {
+    @apply w-full border-2 border-ink bg-white px-2 py-1.5 focus:border-red focus:outline-none;
+  }
+  .btn-primary {
+    @apply border-2 border-ink bg-ink px-4 py-1.5 font-bold text-white uppercase hover:border-red hover:bg-red disabled:opacity-40;
+  }
+  /* Errors: red, but also bold + an arrow, so color is not the only signal (accessibility) */
+  .field-error {
+    @apply mt-1 text-sm font-bold text-red before:content-['→_'];
+  }
+  .alert-error {
+    @apply mb-4 bg-red p-2 font-bold text-white;
+  }
+  /* Secondary info: black, smaller and lighter (no grey) */
+  .meta {
+    @apply text-xs opacity-70;
+  }
+}

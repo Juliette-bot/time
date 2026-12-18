@@ -1,0 +1,52 @@
+<p class="mb-4 text-sm"><a routerLink="/">← retour aux annonces</a></p>
+
+@if (notFound()) {
+  <p class="alert-error" role="alert">Annonce introuvable.</p>
+} @else if (listing(); as l) {
+  <article>
+    <p class="text-xs font-bold" [class.text-red]="l.type === 'REQUEST'">
+      {{ l.type === 'OFFER' ? '[offre]' : '[demande]' }}
+    </p>
+    <h1 class="border-b-4 border-ink pb-1">{{ l.title }}</h1>
+    <p class="meta mt-1">
+      publiée le {{ l.createdAt | date: 'd MMMM y' }} par {{ l.author.firstName }}
+      @if (l.durationMinutes) {
+        · durée : {{ l.durationMinutes | duration }}
+      }
+    </p>
+    <p class="mt-4 whitespace-pre-line">{{ l.description }}</p>
+  </article>
+
+  <section class="mt-8 border-t-4 border-ink pt-4" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="mb-2 text-sm font-bold uppercase">
+      contacter {{ l.author.firstName }}
+    </h2>
+
+    @if (!auth.isLoggedIn()) {
+      <p><a routerLink="/connexion">connectez-vous</a> pour répondre à cette annonce.</p>
+    } @else if (isMine()) {
+      <p class="meta">c'est votre annonce.</p>
+    } @else if (sent()) {
+      <p class="font-bold">→ message envoyé.</p>
+    } @else {
+      @if (sendError()) {
+        <p class="alert-error" role="alert">{{ sendError() }}</p>
+      }
+      <form (ngSubmit)="contact()" class="space-y-2">
+        <label for="message" class="label">votre message</label>
+        <textarea
+          id="message"
+          name="message"
+          rows="4"
+          maxlength="2000"
+          required
+          [(ngModel)]="message"
+          class="input"
+        ></textarea>
+        <button type="submit" class="btn-primary" [disabled]="sending() || !message.trim()">
+          {{ sending() ? 'envoi…' : 'envoyer' }}
+        </button>
+      </form>
+    }
+  </section>
+}
